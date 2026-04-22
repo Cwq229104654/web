@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游迹 - 智能旅游攻略平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        :root {
+            --primary: #3a86ff;
+            --primary-dark: #2667cc;
+            --secondary: #ff6b6b;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --border-radius: 12px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        /* 导航栏 */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            background-color: white;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .logo i {
+            margin-right: 0.5rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 2rem;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+            padding: 0.5rem 0;
+            position: relative;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+        }
+        
+        .nav-links a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--primary);
+            border-radius: 3px;
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            background-color: var(--light-gray);
+            border-radius: 50px;
+            padding: 0.5rem 1rem;
+            width: 300px;
+        }
+        
+        .search-box input {
+            border: none;
+            background: transparent;
+            width: 100%;
+            padding: 0.5rem;
+            outline: none;
+        }
+        
+        .search-box button {
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+        }
+        
+        .user-actions {
+            display: flex;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            opacity: 0.9;
+        }
+        
+        .user-actions .btn {
+            margin-left: 1rem;
+        }
+        
+        .mobile-toggle {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        /* 页面容器 */
+        .page-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        /* 英雄区域 */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('image/无人机视角高山草甸图片生成 (15).png');
+            background-size: cover;
+            background-position: center;
+            border-radius: var(--border-radius);
+            color: white;
+            padding: 4rem 3rem;
+            margin-bottom: 3rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+        
+        .hero h1 {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            opacity: 0.9;
+        }
+        
+        .search-bar-large {
+            display: flex;
+            background-color: white;
+            border-radius: 50px;
+            padding: 0.5rem;
+            max-width: 800px;
+            margin: 2rem auto;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .search-field {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+        }
+        
+        .search-field:focus {
+            outline: none;
+        }
+        
+        .search-btn-large {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 0 2.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .search-btn-large:hover {
+            background-color: #ff5252;
+        }
+        
+        /* 内容卡片 */
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .section-title a {
+            font-size: 1rem;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .card-img {
+            height: 200px;
+            width: 100%;
+            object-fit: cover;
+        }
+        
+        .card-content {
+            padding: 1.5rem;
+        }
+        
+        .card-title {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .card-desc {
+            color: var(--gray);
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+        
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .tag {
+            display: inline-block;
+            background-color: var(--light-gray);
+            color: var(--dark);
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .tag-primary {
+            background-color: rgba(58, 134, 255, 0.1);
+            color: var(--primary);
+        }
+        
+        .tag-secondary {
+            background-color: rgba(255, 107, 107, 0.1);
+            color: var(--secondary);
+        }
+        
+        /* 目的地页面样式 */
+        .destination-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .destination-title h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .destination-rating {
+            color: #ffc107;
+            font-size: 1.2rem;
+        }
+        
+        .tabs {
+            display: flex;
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab:hover {
+            background-color: rgba(58, 134, 255, 0.05);
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--primary);
+            color: var(--primary);
+            background-color: rgba(58, 134, 255, 0.05);
+        }
+        
+        .tab-content {
+            display: none;
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .attraction-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .attraction-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+        }
+        
+        .attraction-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .attraction-img {
+            height: 160px;
+            width: 100%;
+            object-fit: cover;
+        }
+        
+        .attraction-info {
+            padding: 1.2rem;
+        }
+        
+        .attraction-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .attraction-hours, .attraction-price {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 0.3rem;
+        }
+        
+        /* 行程规划器样式 */
+        .planner-container {
+            display: flex;
+            gap: 1.5rem;
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            height: 600px;
+        }
+        
+        .planner-sidebar {
+            width: 250px;
+            background-color: var(--light-gray);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+        
+        .planner-main {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+        
+        .planner-info {
+            width: 300px;
+            padding: 1.5rem;
+            border-left: 1px solid var(--light-gray);
+            overflow-y: auto;
+        }
+        
+        .day-tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .day-tab {
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .day-tab.active {
+            border-bottom: 3px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            background-color: var(--light-gray);
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+            cursor: move;
+        }
+        
+        .activity-time {
+            font-weight: 600;
+            min-width: 80px;
+        }
+        
+        .activity-content {
+            flex: 1;
+            margin-left: 1rem;
+        }
+        
+        .activity-title {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+        
+        /* 社区页面样式 */
+        .community-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .community-container {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .posts-container {
+            flex: 1;
+        }
+        
+        .sidebar {
+            width: 300px;
+        }
+        
+        .post-card {
+            display: flex;
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .post-img {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .post-content {
+            flex: 1;
+            padding: 1.5rem;
+        }
+        
+        .post-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* 页脚 */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 3rem 5% 1.5rem;
+            margin-top: 3rem;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .footer-section h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1.2rem;
+        }
+        
+        .footer-section ul {
+            list-style: none;
+        }
+        
+        .footer-section li {
+            margin-bottom: 0.7rem;
+        }
+        
+        .footer-section a {
+            color: #adb5bd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-section a:hover {
+            color: white;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid #495057;
+            color: #adb5bd;
+            font-size: 0.9rem;
+        }
+        
+        /* 移动端响应式 */
+        @media (max-width: 992px) {
+            .nav-links, .search-box, .user-actions .btn:not(.btn-primary) {
+                display: none;
+            }
+            
+            .mobile-toggle {
+                display: block;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .search-bar-large {
+                flex-direction: column;
+                border-radius: var(--border-radius);
+            }
+            
+            .search-field, .search-btn-large {
+                width: 100%;
+                border-radius: var(--border-radius);
+                margin-bottom: 0.5rem;
+            }
+            
+            .planner-container {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .planner-sidebar, .planner-info {
+                width: 100%;
+            }
+            
+            .community-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+            }
+            
+            .post-card {
+                flex-direction: column;
+            }
+            
+            .post-img {
+                width: 100%;
+                height: 200px;
+            }
+            
+            .footer-content {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero {
+                padding: 2rem 1rem;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1 0 50%;
+            }
+        }
+        
+        /* 视频展示区域 */
+        .video-section {
+            margin-bottom: 3rem;
+        }
+        
+        .video-container {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        
+        .video-container video {
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+        }
+        
+        .video-desc {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        /* 工具类 */
+        .hidden {
+            display: none;
+        }
+        
+        .visible {
+            display: block;
+        }
+        
+        .flex {
+            display: flex;
+        }
+        
+        .justify-between {
+            justify-content: space-between;
+        }
+        
+        .align-center {
+            align-items: center;
+        }
+        
+        .mb-1 { margin-bottom: 1rem; }
+        .mb-2 { margin-bottom: 2rem; }
+        .mb-3 { margin-bottom: 3rem; }
+        .mt-1 { margin-top: 1rem; }
+        .mt-2 { margin-top: 2rem; }
+        .mt-3 { margin-top: 3rem; }
+        
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        
+        .icon {
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-map-marked-alt"></i>
+            <span>游迹</span>
+        </div>
+        
+        <ul class="nav-links">
+            <li><a href="#" class="active" onclick="showPage('home')">首页</a></li>
+            <li><a href="#" onclick="showPage('destinations')">发现攻略</a></li>
+            <li><a href="#" onclick="showPage('planner')">行程规划</a></li>
+            <li><a href="#" onclick="showPage('community')">社区</a></li>
+        </ul>
+        
+        <div class="search-box">
+            <input type="text" placeholder="搜索目的地、攻略...">
+            <button><i class="fas fa-search"></i></button>
+        </div>
+        
+        <div class="user-actions">
+            <button class="btn btn-outline" onclick="showPage('login')">登录</button>
+            <button class="btn btn-primary" onclick="showPage('register')">注册</button>
+        </div>
+        
+        <div class="mobile-toggle">
+            <i class="fas fa-bars"></i>
+        </div>
+    </nav>
+
+    <!-- 首页 -->
+    <div id="home" class="page-container">
+        <!-- 英雄区域 -->
+        <section class="hero">
+            <h1>发现您的下一段旅程</h1>
+            <p>智能行程规划，真实用户评价，轻松制定个性化旅行方案</p>
+            
+            <div class="search-bar-large">
+                <input type="text" class="search-field" placeholder="你想去哪里？">
+                <input type="text" class="search-field" placeholder="出行日期">
+                <select class="search-field">
+                    <option value="">旅行类型</option>
+                    <option value="food">美食之旅</option>
+                    <option value="culture">文化探索</option>
+                    <option value="nature">自然风光</option>
+                    <option value="family">家庭亲子</option>
+                </select>
+                <button class="search-btn-large">探索目的地</button>
+            </div>
+        </section>
+
+        <!-- 热门目的地 -->
+        <section>
+            <div class="section-title">
+                <h2>热门目的地</h2>
+                <a href="#" onclick="showPage('destinations')">查看全部 <i class="fas fa-arrow-right"></i></a>
+            </div>
+            
+            <div class="cards-container">
+                <div class="card" onclick="showDestination('paris')">
+                    <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80" alt="巴黎" class="card-img">
+                    <div class="card-content">
+                        <h3 class="card-title">巴黎，法国</h3>
+                        <p class="card-desc">浪漫之都，探索埃菲尔铁塔、卢浮宫和香榭丽舍大街</p>
+                        <div class="mb-1">
+                            <span class="tag tag-primary">浪漫之旅</span>
+                            <span class="tag">美食</span>
+                            <span class="tag">艺术</span>
+                        </div>
+                        <div class="card-meta">
+                            <span><i class="fas fa-clock icon"></i>建议5-7天</span>
+                            <span><i class="fas fa-star icon"></i>4.8</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card" onclick="showDestination('tokyo')">
+                    <img src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80" alt="东京" class="card-img">
+                    <div class="card-content">
+                        <h3 class="card-title">东京，日本</h3>
+                        <p class="card-desc">传统与现代的完美融合，从浅草寺到涩谷十字路口</p>
+                        <div class="mb-1">
+                            <span class="tag tag-primary">城市探索</span>
+                            <span class="tag">购物</span>
+                            <span class="tag">美食</span>
+                        </div>
+                        <div class="card-meta">
+                            <span><i class="fas fa-clock icon"></i>建议4-6天</span>
+                            <span><i class="fas fa-star icon"></i>4.7</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card" onclick="showDestination('bali')">
+                    <img src="https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80" alt="巴厘岛" class="card-img">
+                    <div class="card-content">
+                        <h3 class="card-title">巴厘岛，印度尼西亚</h3>
+                        <p class="card-desc">热带天堂，享受海滩、寺庙和独特的文化体验</p>
+                        <div class="mb-1">
+                            <span class="tag tag-primary">海滩度假</span>
+                            <span class="tag">自然</span>
+                            <span class="tag">放松</span>
+                        </div>
+                        <div class="card-meta">
+                            <span><i class="fas fa-clock icon"></i>建议7-10天</span>
+                            <span><i class="fas fa-star icon"></i>4.6</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 主题推荐 -->
+        <section>
+            <div class="section-title">
+                <h2>主题旅行推荐</h2>
+            </div>
+            
+            <div class="cards-container">
+                <div class="card">
+                    <div class="card-content text-center">
+                        <div style="font-size: 2.5rem; color: var(--secondary); margin-bottom: 1rem;">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <h3 class="card-title">美食之旅</h3>
+                        <p class="card-desc">探索世界各地的美食文化，从米其林餐厅到街头小吃</p>
+                        <button class="btn btn-outline mt-1">查看攻略</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-content text-center">
+                        <div style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem;">
+                            <i class="fas fa-mountain"></i>
+                        </div>
+                        <h3 class="card-title">自然探险</h3>
+                        <p class="card-desc">徒步、登山、观景，体验大自然的壮丽景色</p>
+                        <button class="btn btn-outline mt-1">查看攻略</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-content text-center">
+                        <div style="font-size: 2.5rem; color: #20c997; margin-bottom: 1rem;">
+                            <i class="fas fa-hiking"></i>
+                        </div>
+                        <h3 class="card-title">文化探索</h3>
+                        <p class="card-desc">深入了解世界各地的历史、艺术和传统文化</p>
+                        <button class="btn btn-outline mt-1">查看攻略</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 视频展示区域 -->
+        <section class="video-section">
+            <div class="section-title">
+                <h2>探索世界的精彩</h2>
+            </div>
+            <div class="video-container">
+                <video controls width="100%" height="400px" muted autoplay playsinline>
+                    <source src="video/v1.mp4" type="video/mp4">
+                </video>
+                <p class="video-desc">观看我们的旅行视频，感受世界各地的魅力</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- 目的地详情页 -->
+    <div id="destination-detail" class="page-container hidden">
+        <div class="destination-header">
+            <div class="destination-title">
+                <h1>巴黎，法国</h1>
+                <div class="destination-rating">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star-half-alt"></i>
+                    <span style="color: var(--gray); font-size: 1rem; margin-left: 0.5rem;">4.8 (1,234条评价)</span>
+                </div>
+            </div>
+            <div>
+                <button class="btn btn-outline"><i class="fas fa-bookmark icon"></i>收藏</button>
+                <button class="btn btn-primary" onclick="showPage('planner')"><i class="fas fa-plus-circle icon"></i>创建行程</button>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('overview')">概况</div>
+            <div class="tab" onclick="switchTab('attractions')">景点推荐</div>
+            <div class="tab" onclick="switchTab('itinerary')">行程规划</div>
+            <div class="tab" onclick="switchTab('tips')">实用信息</div>
+            <div class="tab" onclick="switchTab('posts')">用户游记</div>
+        </div>
+        
+        <!-- 概况标签 -->
+        <div id="overview" class="tab-content active">
+            <h2>城市简介</h2>
+            <p class="mb-2">巴黎是法国的首都和最大城市，也是世界著名的浪漫之都。这座城市以其丰富的艺术、文化、时尚和美食而闻名于世。埃菲尔铁塔、卢浮宫、巴黎圣母院等地标建筑吸引着来自世界各地的游客。</p>
+            
+            <h3>基本信息</h3>
+            <div class="cards-container">
+                <div class="card">
+                    <div class="card-content">
+                        <h4><i class="fas fa-calendar-alt icon"></i>最佳旅行时间</h4>
+                        <p>4月-6月，9月-10月</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-content">
+                        <h4><i class="fas fa-clock icon"></i>建议游玩天数</h4>
+                        <p>5-7天</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-content">
+                        <h4><i class="fas fa-wallet icon"></i>预算参考</h4>
+                        <p>¥8,000 - ¥15,000/人</p>
+                    </div>
+                </div>
+            </div>
+            
+            <h3>热门景点预览</h3>
+            <div class="attraction-grid">
+                <div class="attraction-card">
+                    <img src="https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80" class="attraction-img" alt="埃菲尔铁塔">
+                    <div class="attraction-info">
+                        <div class="attraction-name">埃菲尔铁塔</div>
+                        <div class="attraction-hours">开放时间: 9:00-00:45</div>
+                        <div class="attraction-price">门票: €25-€30</div>
+                        <div class="mt-1">
+                            <span class="tag">地标</span>
+                            <span class="tag">夜景</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="attraction-card">
+                    <img src="https://images.unsplash.com/photo-1564507592333-c60657eea523?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80" class="attraction-img" alt="卢浮宫">
+                    <div class="attraction-info">
+                        <div class="attraction-name">卢浮宫博物馆</div>
+                        <div class="attraction-hours">开放时间: 9:00-18:00</div>
+                        <div class="attraction-price">门票: €17</div>
+                        <div class="mt-1">
+                            <span class="tag">博物馆</span>
+                            <span class="tag">艺术</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 景点推荐标签 -->
+        <div id="attractions" class="tab-content">
+            <h2>巴黎热门景点</h2>
+            <div class="attraction-grid">
+                <div class="attraction-card">
+                    <img src="https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80" class="attraction-img" alt="埃菲尔铁塔">
+                    <div class="attraction-info">
+                        <div class="attraction-name">埃菲尔铁塔</div>
+                        <div class="attraction-hours">开放时间: 9:00-00:45</div>
+                        <div class="attraction-price">门票: €25-€30</div>
+                        <div class="mt-1">
+                            <span class="tag">地标</span>
+                            <span class="tag">夜景</span>
+                        </div>
+                        <button class="btn btn-primary mt-1" style="width: 100%;"><i class="fas fa-plus icon"></i>加入行程</button>
+                    </div>
+                </div>
+                
+                <div class="attraction-card">
+                    <img src="https://images.unsplash.com/photo-1564507592333-c60657eea523?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80" class="attraction-img" alt="卢浮宫">
+                    <div class="attraction-info">
+                        <div class="attraction-name">卢浮宫博物馆</div>
+                        <div class="attraction-hours">开放时间: 9:00-18:00</div>
+                        <div class="attraction-price">门票: €17</div>
+                        <div class="mt-1">
+                            <span class="tag">博物馆</span>
+                            <span class="tag">艺术</span>
+                        </div>
+                        <button class="btn btn-primary mt-1" style="width: 100%;"><i class="fas fa-plus icon"></i>加入行程</button>
+                    </div>
+                </div>
+                
+                <div class="attraction-card">
+                    <img src="https://images.unsplash.com/photo-1559827260-dc66d52bef19?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80" class="attraction-img" alt="凯旋门">
+                    <div class="attraction-info">
+                        <div class="attraction-name">凯旋门</div>
+                        <div class="attraction-hours">开放时间: 10:00-23:00</div>
+                        <div class="attraction-price">门票: €13</div>
+                        <div class="mt-1">
+                            <span class="tag">历史</span>
+                            <span class="tag">地标</span>
+                        </div>
+                        <button class="btn btn-primary mt-1" style="width: 100%;"><i class="fas fa-plus icon"></i>加入行程</button>
+                    </div>
+                </div>
+                
+                <div class="attraction-card">
+                    <img src="https://images.unsplash.com/photo-1599043490965-7288b8c5f61e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80" class="attraction-img" alt="巴黎圣母院">
+                    <div class="attraction-info">
+                        <div class="attraction-name">巴黎圣母院</div>
+                        <div class="attraction-hours">开放时间: 7:45-18:45</div>
+                        <div class="attraction-price">门票: 免费</div>
+                        <div class="mt-1">
+                            <span class="tag">教堂</span>
+                            <span class="tag">历史</span>
+                        </div>
+                        <button class="btn btn-primary mt-1" style="width: 100%;"><i class="fas fa-plus icon"></i>加入行程</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 行程规划标签 -->
+        <div id="itinerary" class="tab-content">
+            <h2>行程规划</h2>
+            <p class="mb-2">选择您的旅行偏好，系统将为您智能生成个性化行程。</p>
+            
+            <div class="mb-3">
+                <h3>旅行偏好</h3>
+                <div class="mb-2">
+                    <span class="tag tag-primary">文化探索</span>
+                    <span class="tag">美食体验</span>
+                    <span class="tag">购物</span>
+                    <span class="tag">自然风光</span>
+                    <span class="tag">夜生活</span>
+                </div>
+                
+                <div class="flex justify-between align-center mb-2">
+                    <div>
+                        <label>旅行天数: <strong>5天</strong></label>
+                        <input type="range" min="3" max="14" value="5" style="width: 200px; margin-left: 1rem;">
+                    </div>
+                    <button class="btn btn-secondary">生成智能行程</button>
+                </div>
+            </div>
+            
+            <h3>推荐行程模板</h3>
+            <div class="cards-container">
+                <div class="card">
+                    <div class="card-content">
+                        <h3 class="card-title">巴黎经典3日游</h3>
+                        <p class="card-desc">涵盖巴黎最经典的地标和博物馆，适合第一次到访的游客。</p>
+                        <div class="mb-1">
+                            <span class="tag">卢浮宫</span>
+                            <span class="tag">埃菲尔铁塔</span>
+                            <span class="tag">香榭丽舍</span>
+                        </div>
+                        <button class="btn btn-primary">使用此模板</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-content">
+                        <h3 class="card-title">巴黎美食5日游</h3>
+                        <p class="card-desc">探索巴黎的美食文化，从米其林餐厅到经典咖啡馆。</p>
+                        <div class="mb-1">
+                            <span class="tag">法式大餐</span>
+                            <span class="tag">烘焙坊</span>
+                            <span class="tag">红酒</span>
+                        </div>
+                        <button class="btn btn-primary">使用此模板</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 行程规划器 -->
+    <div id="planner" class="page-container hidden">
+        <h1 class="mb-2">行程规划器</h1>
+        
+        <div class="planner-container">
+            <div class="planner-sidebar">
+                <h3>活动库</h3>
+                <div class="activity-item" draggable="true" ondragstart="drag(event)">
+                    <div class="activity-time">09:00</div>
+                    <div class="activity-content">
+                        <div class="activity-title">埃菲尔铁塔</div>
+                        <div>参观巴黎地标</div>
+                    </div>
+                </div>
+                
+                <div class="activity-item" draggable="true" ondragstart="drag(event)">
+                    <div class="activity-time">12:00</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Le Jules Verne餐厅</div>
+                        <div>在埃菲尔铁塔上用餐</div>
+                    </div>
+                </div>
+                
+                <div class="activity-item" draggable="true" ondragstart="drag(event)">
+                    <div class="activity-time">14:00</div>
+                    <div class="activity-content">
+                        <div class="activity-title">卢浮宫博物馆</div>
+                        <div>参观世界著名博物馆</div>
+                    </div>
+                </div>
+                
+                <div class="activity-item" draggable="true" ondragstart="drag(event)">
+                    <div class="activity-time">19:00</div>
+                    <div class="activity-content">
+                        <div class="activity-title">塞纳河游船</div>
+                        <div>夜游塞纳河</div>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <h4>添加活动</h4>
+                    <input type="text" placeholder="搜索活动..." style="width: 100%; padding: 0.5rem; border-radius: 5px; border: 1px solid #ccc;">
+                </div>
+            </div>
+            
+            <div class="planner-main">
+                <div class="day-tabs">
+                    <div class="day-tab active" onclick="switchDay(1)">第1天</div>
+                    <div class="day-tab" onclick="switchDay(2)">第2天</div>
+                    <div class="day-tab" onclick="switchDay(3)">第3天</div>
+                    <div class="day-tab" onclick="switchDay(4)">+ 添加一天</div>
+                </div>
+                
+                <div id="day1" class="day-content">
+                    <h3>巴黎第一天</h3>
+                    <p>拖拽左侧活动到此处安排您的行程</p>
+                    
+                    <div class="activity-item" id="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)">
+                        <div class="activity-time">08:00</div>
+                        <div class="activity-content">
+                            <div class="activity-title">早餐</div>
+                            <div>酒店早餐</div>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-item" id="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)">
+                        <div class="activity-time">10:00</div>
+                        <div class="activity-content">
+                            <div class="activity-title">卢浮宫博物馆</div>
+                            <div>参观蒙娜丽莎等名作</div>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-item" id="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)">
+                        <div class="activity-time">12:30</div>
+                        <div class="activity-content">
+                            <div class="activity-title">午餐</div>
+                            <div>附近法式餐厅</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="day2" class="day-content hidden">
+                    <h3>巴黎第二天</h3>
+                    <p>这一天还没有安排活动，从左侧拖拽活动到此处</p>
+                </div>
+                
+                <div id="day3" class="day-content hidden">
+                    <h3>巴黎第三天</h3>
+                    <p>这一天还没有安排活动，从左侧拖拽活动到此处</p>
+                </div>
+            </div>
+            
+            <div class="planner-info">
+                <h3>行程概览</h3>
+                <div class="mb-2">
+                    <p><strong>目的地:</strong> 巴黎，法国</p>
+                    <p><strong>行程天数:</strong> 3天</p>
+                    <p><strong>创建日期:</strong> 2023年10月15日</p>
+                </div>
+                
+                <h3>预算统计</h3>
+                <div class="mb-2">
+                    <p>住宿: €600</p>
+                    <p>餐饮: €300</p>
+                    <p>门票: €150</p>
+                    <p>交通: €100</p>
+                    <p><strong>总计: €1,150</strong></p>
+                </div>
+                
+                <h3>操作</h3>
+                <div>
+                    <button class="btn btn-primary mb-1" style="width: 100%;"><i class="fas fa-save icon"></i>保存行程</button>
+                    <button class="btn btn-outline mb-1" style="width: 100%;"><i class="fas fa-share-alt icon"></i>分享行程</button>
+                    <button class="btn btn-secondary" style="width: 100%;"><i class="fas fa-file-export icon"></i>导出PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 社区页面 -->
+    <div id="community" class="page-container hidden">
+        <div class="community-header">
+            <h1>旅行社区</h1>
+            <button class="btn btn-primary"><i class="fas fa-plus icon"></i>发布游记</button>
+        </div>
+        
+        <div class="community-container">
+            <div class="posts-container">
+                <div class="post-card">
+                    <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80" class="post-img" alt="巴黎游记">
+                    <div class="post-content">
+                        <h2 class="card-title">巴黎五日深度游，浪漫之都的完美体验</h2>
+                        <p class="card-desc">这次巴黎之旅让我完全沉浸在法国文化的魅力中。从埃菲尔铁塔的壮丽景色到卢浮宫的艺术珍品，每一刻都让人难忘。特别推荐塞纳河夜游，巴黎的夜景真的太美了！</p>
+                        <div class="post-meta">
+                            <div>
+                                <span><i class="fas fa-user icon"></i>旅行达人小张</span>
+                                <span><i class="fas fa-calendar-alt icon"></i>2023年9月20日</span>
+                            </div>
+                            <div>
+                                <span><i class="fas fa-heart icon"></i>245</span>
+                                <span><i class="fas fa-comment icon"></i>36</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="post-card">
+                    <img src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80" class="post-img" alt="东京游记">
+                    <div class="post-content">
+                        <h2 class="card-title">东京七日游：传统与现代的完美融合</h2>
+                        <p class="card-desc">从浅草寺的古老氛围到涩谷的繁华街头，东京真的是一个充满惊喜的城市。最喜欢的是在东京塔上看夜景，还有品尝各种地道的日式料理！</p>
+                        <div class="post-meta">
+                            <div>
+                                <span><i class="fas fa-user icon"></i>美食探索者小王</span>
+                                <span><i class="fas fa-calendar-alt icon"></i>2023年8月15日</span>
+                            </div>
+                            <div>
+                                <span><i class="fas fa-heart icon"></i>189</span>
+                                <span><i class="fas fa-comment icon"></i>42</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar">
+                <div class="card mb-2">
+                    <div class="card-content">
+                        <h3>热门作者</h3>
+                        <ul style="list-style: none;">
+                            <li class="mb-1"><i class="fas fa-user-circle icon"></i>旅行达人小张</li>
+                            <li class="mb-1"><i class="fas fa-user-circle icon"></i>美食探索者小王</li>
+                            <li class="mb-1"><i class="fas fa-user-circle icon"></i>背包客小李</li>
+                            <li class="mb-1"><i class="fas fa-user-circle icon"></i>摄影爱好者小陈</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-content">
+                        <h3>热门话题</h3>
+                        <div>
+                            <span class="tag tag-primary mb-1">#美食之旅</span>
+                            <span class="tag tag-secondary mb-1">#独自旅行</span>
+                            <span class="tag mb-1">#预算旅行</span>
+                            <span class="tag mb-1">#家庭旅行</span>
+                            <span class="tag mb-1">#摄影攻略</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 登录页面 -->
+    <div id="login" class="page-container hidden" style="max-width: 400px;">
+        <div class="card">
+            <div class="card-content">
+                <h2 class="text-center mb-2">登录游迹</h2>
+                <div class="mb-1">
+                    <label>邮箱</label>
+                    <input type="email" style="width: 100%; padding: 0.8rem; border: 1px solid #ccc; border-radius: 5px;">
+                </div>
+                <div class="mb-2">
+                    <label>密码</label>
+                    <input type="password" style="width: 100%; padding: 0.8rem; border: 1px solid #ccc; border-radius: 5px;">
+                </div>
+                <button class="btn btn-primary" style="width: 100%;" onclick="showPage('home')">登录</button>
+                <p class="text-center mt-1">还没有账号？ <a href="#" onclick="showPage('register')" style="color: var(--primary);">立即注册</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 注册页面 -->
+    <div id="register" class="page-container hidden" style="max-width: 400px;">
+        <div class="card">
+            <div class="card-content">
+                <h2 class="text-center mb-2">注册游迹账号</h2>
+                <div class="mb-1">
+                    <label>用户名</label>
+                    <input type="text" style="width: 100%; padding: 0.8rem; border: 1px solid #ccc; border-radius: 5px;">
+                </div>
+                <div class="mb-1">
+                    <label>邮箱</label>
+                    <input type="email" style="width: 100%; padding: 0.8rem; border: 1px solid #ccc; border-radius: 5px;">
+                </div>
+                <div class="mb-2">
+                    <label>密码</label>
+                    <input type="password" style="width: 100%; padding: 0.8rem; border: 1px solid #ccc; border-radius: 5px;">
+                </div>
+                <button class="btn btn-primary" style="width: 100%;" onclick="showPage('home')">注册</button>
+                <p class="text-center mt-1">已有账号？ <a href="#" onclick="showPage('login')" style="color: var(--primary);">立即登录</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>游迹</h3>
+                <p>智能旅游攻略平台，帮助您规划完美旅程。</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>产品</h3>
+                <ul>
+                    <li><a href="#" onclick="showPage('destinations')">发现攻略</a></li>
+                    <li><a href="#" onclick="showPage('planner')">行程规划</a></li>
+                    <li><a href="#" onclick="showPage('community')">旅行社区</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3>支持</h3>
+                <ul>
+                    <li><a href="#">帮助中心</a></li>
+                    <li><a href="#">常见问题</a></li>
+                    <li><a href="#">联系我们</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3>关注我们</h3>
+                <ul>
+                    <li><a href="#"><i class="fab fa-weibo icon"></i> 微博</a></li>
+                    <li><a href="#"><i class="fab fa-weixin icon"></i> 微信</a></li>
+                    <li><a href="#"><i class="fab fa-zhihu icon"></i> 知乎</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            <p>&copy; 2023 游迹旅游攻略平台. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <script>
+        // 页面切换功能
+        function showPage(pageId) {
+            // 隐藏所有页面
+            const pages = document.querySelectorAll('.page-container');
+            pages.forEach(page => {
+                page.classList.add('hidden');
+            });
+            
+            // 显示目标页面
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+            }
+            
+            // 更新导航栏活动状态
+            const navLinks = document.querySelectorAll('.nav-links a');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // 如果是首页、目的地详情页、行程规划器或社区页面，设置导航栏活动状态
+            if (pageId === 'home' || pageId === 'destination-detail' || pageId === 'planner' || pageId === 'community') {
+                const activeLink = document.querySelector(`.nav-links a[onclick*="${pageId}"]`);
+                if (activeLink) {
+                    activeLink.classList.add('active');
+                }
+            }
+            
+            // 如果点击了目的地卡片，显示目的地详情页
+            if (pageId === 'destination-detail') {
+                // 这里可以添加根据目的地加载不同内容的逻辑
+            }
+            
+            return false;
+        }
+        
+        // 显示目的地详情
+        function showDestination(destination) {
+            // 更新目的地标题
+            const titleMap = {
+                'paris': '巴黎，法国',
+                'tokyo': '东京，日本',
+                'bali': '巴厘岛，印度尼西亚'
+            };
+            
+            const descMap = {
+                'paris': '巴黎是法国的首都和最大城市，也是世界著名的浪漫之都。这座城市以其丰富的艺术、文化、时尚和美食而闻名于世。埃菲尔铁塔、卢浮宫、巴黎圣母院等地标建筑吸引着来自世界各地的游客。',
+                'tokyo': '东京是日本的首都，也是世界上最大的都市之一。这座城市完美融合了传统与现代，从古老的寺庙到摩天大楼，从宁静的庭园到繁忙的购物区，东京总能给游客带来惊喜。',
+                'bali': '巴厘岛是印度尼西亚的岛屿，以其美丽的自然风光、丰富的文化遗产和热情的当地人民而闻名。这里是放松身心、探索自然和体验独特文化的理想之地。'
+            };
+            
+            const destinationTitle = document.querySelector('.destination-title h1');
+            if (destinationTitle && titleMap[destination]) {
+                destinationTitle.textContent = titleMap[destination];
+                
+                // 更新概况标签的内容
+                const overviewContent = document.querySelector('#overview p');
+                if (overviewContent && descMap[destination]) {
+                    overviewContent.textContent = descMap[destination];
+                }
+            }
+            
+            showPage('destination-detail');
+        }
+        
+        // 切换标签页
+        function switchTab(tabId) {
+            // 隐藏所有标签内容
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 显示目标标签内容
+            const targetTab = document.getElementById(tabId);
+            if (targetTab) {
+                targetTab.classList.add('active');
+            }
+            
+            // 更新标签状态
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 设置当前标签为活动状态
+            event.target.classList.add('active');
+        }
+        
+        // 切换行程天数
+        function switchDay(dayNum) {
+            // 隐藏所有天数的内容
+            for (let i = 1; i <= 3; i++) {
+                const dayContent = document.getElementById('day' + i);
+                if (dayContent) {
+                    dayContent.classList.add('hidden');
+                }
+            }
+            
+            // 显示目标天数的内容
+            const targetDay = document.getElementById('day' + dayNum);
+            if (targetDay) {
+                targetDay.classList.remove('hidden');
+            }
+            
+            // 更新标签状态
+            const dayTabs = document.querySelectorAll('.day-tab');
+            dayTabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 设置当前标签为活动状态
+            event.target.classList.add('active');
+        }
+        
+        // 拖放功能
+        function allowDrop(event) {
+            event.preventDefault();
+        }
+        
+        function drag(event) {
+            event.dataTransfer.setData("text", event.target.innerHTML);
+        }
+        
+        function drop(event) {
+            event.preventDefault();
+            const data = event.dataTransfer.getData("text");
+            if (event.target.id === "drop-zone" || event.target.parentElement.id === "drop-zone") {
+                const dropZone = event.target.id === "drop-zone" ? event.target : event.target.parentElement;
+                dropZone.innerHTML = data;
+                dropZone.style.backgroundColor = "#e3f2fd";
+                
+                // 添加删除按钮
+                const deleteBtn = document.createElement("button");
+                deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                deleteBtn.style.cssText = "background: none; border: none; color: #ff6b6b; cursor: pointer; margin-left: auto;";
+                deleteBtn.onclick = function() {
+                    dropZone.innerHTML = '<div class="activity-time">' + dropZone.querySelector('.activity-time').textContent + '</div><div class="activity-content"><div class="activity-title">拖放活动到此处</div></div>';
+                    dropZone.style.backgroundColor = "";
+                };
+                
+                dropZone.appendChild(deleteBtn);
+            }
+        }
+        
+        // 页面加载完成后，为目的地卡片添加点击事件
+        document.addEventListener('DOMContentLoaded', function() {
+            const destinationCards = document.querySelectorAll('.card[onclick*="showDestination"]');
+            destinationCards.forEach(card => {
+                // 确保每个卡片都有正确的点击事件
+                const destination = card.getAttribute('onclick').match(/showDestination\('(.+?)'\)/)[1];
+                card.addEventListener('click', function() {
+                    showDestination(destination);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
